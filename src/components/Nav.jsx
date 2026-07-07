@@ -11,8 +11,8 @@ const LINKS = [
 ];
 
 // Swap these for your real profile links and resume file
-const GITHUB_URL = 'https://github.com/your-username';
-const LINKEDIN_URL = 'https://linkedin.com/in/your-username';
+const GITHUB_URL = 'https://github.com/Anshul1596';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/anshul-singh-sajwan-4740612a6/';
 const RESUME_URL = '/resume.pdf';
 
 export default function Nav() {
