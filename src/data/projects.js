@@ -65,6 +65,7 @@ export const PROJECTS = [
     { label: 'Games: PvP battles & mini-games' },
     { label: 'Admin: Event & moderation tools' },
     { label: 'Database: MongoDB persistence' },
+    { label: 'Users: Gathering 3000+ active players' },
   ],
   architecture: [
     'Telegram updates received via Pyrogram',
