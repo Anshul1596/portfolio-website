@@ -1,0 +1,38 @@
+import { motion } from 'framer-motion';
+import Reveal from './Reveal';
+
+export default function Contact() {
+  return (
+    <section id="contact" className="relative py-32 px-6 md:px-12 max-w-4xl mx-auto text-center">
+      <Reveal>
+        <p className="font-mono text-xs tracking-[0.3em] text-signal mb-4">04 / CONNECT</p>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <h2 className="font-display text-3xl md:text-6xl text-fog-bright font-medium mb-8">
+          Let's build something.
+        </h2>
+      </Reveal>
+      <Reveal delay={0.2}>
+        <p className="text-fog text-base md:text-lg mb-10 max-w-xl mx-auto">
+          Got a project, an idea, or just want to talk shop about compilers
+          and side projects? My inbox is open.
+        </p>
+      </Reveal>
+      <Reveal delay={0.3}>
+        <motion.a
+          href="mailto:anshulsinghsajwan1596@gmail.com"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-block font-mono text-sm tracking-wider px-8 py-4 rounded-full bg-signal text-void font-medium"
+        >
+          say hey →
+        </motion.a>
+      </Reveal>
+      <Reveal delay={0.4}>
+        <p className="mt-16 font-mono text-[11px] text-fog/50">
+          built by anshul — compiled in react, three.js &amp; framer motion
+        </p>
+      </Reveal>
+    </section>
+  );
+}
