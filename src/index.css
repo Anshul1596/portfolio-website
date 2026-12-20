@@ -77,6 +77,124 @@ body {
   display: none;
 }
 
+/* ---- Transition system (visual/movement only) ---- */
+:root {
+  --ease-reflow: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sheet: cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+
+/* Spotlight border: glow follows the pointer via --x/--y (set in
+   spotlight.js, rAF-throttled). Pointer-only — inert on touch. */
+.spotlight {
+  position: relative;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--x, 50%) var(--y, 50%),
+    rgba(143, 227, 255, 0.95),
+    rgba(255, 61, 31, 0.5) 38%,
+    transparent 68%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-reflow);
+  pointer-events: none;
+  z-index: 1;
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--x, 50%) var(--y, 50%),
+    rgba(143, 227, 255, 0.09),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-reflow);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+.spotlight:focus-visible::before,
+.spotlight:focus-within::before {
+  opacity: 1;
+}
+
+/* Underline sweep: line grows left→right, retracts toward the right
+   so the trailing edge visibly lags. */
+.sweep-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0% 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.45s var(--ease-reflow);
+  padding-bottom: 2px;
+}
+.group:hover .sweep-underline,
+.group:focus-visible .sweep-underline,
+a:hover > .sweep-underline {
+  background-size: 100% 1px;
+}
+
+/* Floating label: label rests inside the field, floats up + shrinks
+   on focus or when the field has text (:placeholder-shown). */
+.float-field {
+  position: relative;
+  transition: border-color 0.3s var(--ease-reflow);
+}
+.float-field:focus-within {
+  border-color: rgba(143, 227, 255, 0.55);
+}
+.float-label {
+  position: absolute;
+  top: 1.05rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--color-fog);
+  pointer-events: none;
+  transform-origin: left center;
+  transition:
+    transform 0.32s var(--ease-reflow),
+    color 0.32s var(--ease-reflow);
+}
+.float-field:focus-within .float-label,
+.float-field:has(input:not(:placeholder-shown)) .float-label,
+.float-field:has(textarea:not(:placeholder-shown)) .float-label {
+  transform: translateY(-0.72rem) scale(0.78);
+  color: var(--color-circuit);
+}
+
+/* Staggered row entry (regex match groups etc.) */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.row-in {
+  animation: row-in 0.4s var(--ease-reflow) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

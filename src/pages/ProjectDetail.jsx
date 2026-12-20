@@ -3,6 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Download, CheckCircle2 } from 'lucide-react';
 import { getProject, PROJECTS } from '../data/projects';
+import { handleSpotlightMove } from '../components/spotlight';
+import GlideHeight from '../components/GlideHeight';
 
 const lineColor = {
   fog: 'text-fog',
@@ -67,12 +69,22 @@ function Terminal({ lines }) {
   );
 }
 
-function FeatureRow({ label }) {
+function FeatureRow({ label, index = 0 }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <div className="flex items-center gap-2 text-sm text-fog-bright">
+    <motion.div
+      initial={{ opacity: 0, x: reduceMotion ? 0 : -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{
+        duration: reduceMotion ? 0.01 : 0.45,
+        delay: reduceMotion ? 0 : 0.25 + index * 0.06,
+        ease: [0.2, 0.9, 0.3, 1],
+      }}
+      className="flex items-center gap-2 text-sm text-fog-bright"
+    >
       <CheckCircle2 size={15} className="text-circuit shrink-0" />
       <span>{label}</span>
-    </div>
+    </motion.div>
   );
 }
 
@@ -83,6 +95,7 @@ export default function ProjectDetail() {
   const currentIndex = PROJECTS.findIndex((p) => p.slug === slug);
   const nextProject = PROJECTS[(currentIndex + 1) % PROJECTS.length];
   const [tab, setTab] = useState('architecture');
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -146,9 +159,18 @@ export default function ProjectDetail() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="flex flex-col"
           >
-            <span className="inline-block w-fit font-mono text-[10px] tracking-widest px-3 py-1 rounded-full bg-signal/15 text-signal border border-signal/30 mb-4">
+            <motion.span
+              initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{
+                duration: reduceMotion ? 0.01 : 0.55,
+                delay: reduceMotion ? 0 : 0.2,
+                ease: [0.34, 1.56, 0.64, 1],
+              }}
+              className="inline-block w-fit origin-left font-mono text-[10px] tracking-widest px-3 py-1 rounded-full bg-signal/15 text-signal border border-signal/30 mb-4"
+            >
               {project.tag}
-            </span>
+            </motion.span>
             <h1 className="font-display text-3xl md:text-5xl text-fog-bright font-medium mb-4">
               {project.title}
             </h1>
@@ -167,8 +189,8 @@ export default function ProjectDetail() {
             </motion.a>
 
             <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
-              {project.features.map((f) => (
-                <FeatureRow key={f.label} label={f.label} />
+              {project.features.map((f, i) => (
+                <FeatureRow key={f.label} label={f.label} index={i} />
               ))}
             </div>
           </motion.div>
@@ -188,25 +210,35 @@ export default function ProjectDetail() {
               className="relative font-mono text-[11px] tracking-widest px-5 py-2.5 rounded-full text-fog transition-colors"
             >
               {tab === t.id && (
-                <motion.div
-                  layoutId="detail-tab-pill"
-                  className="absolute inset-0 bg-signal rounded-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                />
+                <>
+                  <motion.div
+                    layoutId="detail-tab-pill-trail"
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-signal/30 rounded-full"
+                    transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.08, ease: [0.2, 0.9, 0.3, 1] }}
+                  />
+                  <motion.div
+                    layoutId="detail-tab-pill"
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-signal rounded-full"
+                    transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.2, 0.9, 0.3, 1] }}
+                  />
+                </>
               )}
               <span className={`relative z-10 ${tab === t.id ? 'text-void' : ''}`}>{t.label}</span>
             </button>
           ))}
         </div>
 
-        <AnimatePresence mode="wait">
+        <GlideHeight>
+        <AnimatePresence mode="popLayout">
           {tab === 'architecture' ? (
             <motion.div
               key="architecture"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.2, 0.9, 0.3, 1] }}
               className="rounded-xl border border-steel bg-panel/50 p-7"
             >
               <p className="font-mono text-xs tracking-widest text-circuit mb-6">
@@ -218,7 +250,11 @@ export default function ProjectDetail() {
                     key={step}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.08 }}
+                    transition={{
+                      duration: reduceMotion ? 0.01 : 0.45,
+                      delay: reduceMotion ? 0 : i * 0.07,
+                      ease: [0.2, 0.9, 0.3, 1],
+                    }}
                     className="flex items-start gap-3"
                   >
                     <span className="font-mono text-xs text-signal shrink-0 mt-0.5">
@@ -235,7 +271,7 @@ export default function ProjectDetail() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.2, 0.9, 0.3, 1] }}
               className="rounded-xl border border-steel bg-panel/50 p-7"
             >
               <p className="font-mono text-xs tracking-widest text-circuit mb-6">
@@ -245,10 +281,15 @@ export default function ProjectDetail() {
                 {project.techCore.map((t, i) => (
                   <motion.div
                     key={t.name}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.06 }}
-                    className="rounded-lg border border-steel/60 p-4"
+                    onPointerMove={handleSpotlightMove}
+                    initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                      duration: reduceMotion ? 0.01 : 0.45,
+                      delay: reduceMotion ? 0 : i * 0.06,
+                      ease: [0.2, 0.9, 0.3, 1],
+                    }}
+                    className="spotlight rounded-lg border border-steel/60 p-4"
                   >
                     <p className="font-mono text-sm text-fog-bright mb-1">{t.name}</p>
                     <p className="text-xs text-fog">{t.note}</p>
@@ -258,19 +299,21 @@ export default function ProjectDetail() {
             </motion.div>
           )}
         </AnimatePresence>
+        </GlideHeight>
 
         <Link to={`/project/${nextProject.slug}`} aria-label={`Next project: ${nextProject.title}`} className="block mt-10 rounded-xl">
           <motion.div
+            onPointerMove={handleSpotlightMove}
             whileHover={{ y: -4, borderColor: 'var(--color-signal)' }}
-            transition={{ duration: 0.3 }}
-            className="rounded-xl border border-steel bg-panel/50 p-6 flex items-center justify-between gap-4"
+            transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.2, 0.9, 0.3, 1] }}
+            className="spotlight group rounded-xl border border-steel bg-panel/50 p-6 flex items-center justify-between gap-4"
           >
             <div>
               <p className="font-mono text-[10px] tracking-widest text-fog mb-1.5">
                 NEXT PROJECT
               </p>
               <p className="font-display text-xl md:text-2xl text-fog-bright font-medium">
-                {nextProject.title}
+                <span className="sweep-underline">{nextProject.title}</span>
               </p>
             </div>
             <ArrowRight size={20} className="text-signal shrink-0" />

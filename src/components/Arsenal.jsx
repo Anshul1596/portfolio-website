@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { handleSpotlightMove } from './spotlight';
 import { Code2, Database, Sparkles } from 'lucide-react';
 import Reveal from './Reveal';
 
@@ -42,12 +43,21 @@ const GROUPS = [
   },
 ];
 
-function SkillPill({ item, isActive, onActivate, onDeactivate }) {
+function SkillPill({ item, index = 0, isActive, onActivate, onDeactivate }) {
+  const reduceMotion = useReducedMotion();
   const tag = tagFor(item.level);
 
   return (
-    <div
+    <motion.div
       className="relative"
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 14, scale: reduceMotion ? 1 : 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{
+        duration: reduceMotion ? 0.01 : 0.5,
+        delay: reduceMotion ? 0 : index * 0.06,
+        ease: [0.2, 0.9, 0.3, 1],
+      }}
       onMouseEnter={() => onActivate(item.name)}
       onMouseLeave={onDeactivate}
     >
@@ -58,27 +68,39 @@ function SkillPill({ item, isActive, onActivate, onDeactivate }) {
         onFocus={() => onActivate(item.name)}
         onBlur={onDeactivate}
         onClick={() => onActivate(isActive ? null : item.name)}
+        onPointerMove={handleSpotlightMove}
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.97 }}
-        className={`flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs transition-colors ${
+        className={`spotlight flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs transition-colors ${
           isActive
             ? 'border-circuit text-circuit bg-circuit/10'
             : 'border-steel text-fog-bright bg-panel/60 hover:border-fog'
         }`}
       >
         <span className="font-medium">{item.name}</span>
-        <span className={`text-[10px] tracking-wide ${isActive ? 'text-circuit' : 'text-fog'}`}>
+        {/* level badge pop */}
+        <motion.span
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.6 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{
+            duration: reduceMotion ? 0.01 : 0.5,
+            delay: reduceMotion ? 0 : index * 0.06 + 0.12,
+            ease: [0.34, 1.56, 0.64, 1],
+          }}
+          className={`inline-block text-[10px] tracking-wide ${isActive ? 'text-circuit' : 'text-fog'}`}
+        >
           {tag}
-        </span>
+        </motion.span>
       </motion.button>
 
       <AnimatePresence>
         {isActive && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.96 }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 8, scale: reduceMotion ? 1 : 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.96 }}
-            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : 6, scale: reduceMotion ? 1 : 0.96 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.38, ease: [0.34, 1.56, 0.64, 1] }}
             className="absolute left-0 top-[calc(100%+10px)] z-20 w-64 max-w-[calc(100vw-3rem)] rounded-lg border border-steel bg-panel-soft/95 backdrop-blur p-4 shadow-xl"
           >
             <div className="absolute -top-1.5 left-6 h-3 w-3 rotate-45 border-l border-t border-steel bg-panel-soft" aria-hidden="true" />
@@ -96,7 +118,7 @@ function SkillPill({ item, isActive, onActivate, onDeactivate }) {
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${item.level}%` }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.2, 0.9, 0.3, 1] }}
                 className="h-full rounded-full bg-gradient-to-r from-signal-dim to-signal"
               />
             </div>
@@ -105,7 +127,7 @@ function SkillPill({ item, isActive, onActivate, onDeactivate }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }
 
@@ -115,7 +137,7 @@ function GroupBlock({ group, gi }) {
 
   return (
     <Reveal delay={gi * 0.1}>
-      <div className="mb-12">
+      <div className="mb-12 relative" style={{ zIndex: 10 - gi }}>
         <div className="flex items-center gap-3 mb-6">
           <motion.div
             whileHover={{ rotate: 12, scale: 1.1 }}
@@ -128,10 +150,11 @@ function GroupBlock({ group, gi }) {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          {group.items.map((item) => (
+          {group.items.map((item, i) => (
             <SkillPill
               key={item.name}
               item={item}
+              index={i}
               isActive={active === item.name}
               onActivate={setActive}
               onDeactivate={() => setActive(null)}

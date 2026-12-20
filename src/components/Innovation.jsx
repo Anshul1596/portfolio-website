@@ -1,5 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { handleSpotlightMove } from './spotlight';
+import GlideHeight from './GlideHeight';
 import { X } from 'lucide-react';
 import Reveal from './Reveal';
 // Experiments pull in heavy code (Three.js) — only fetch when opened.
@@ -72,30 +74,47 @@ const CONTENT = {
 };
 
 function Card({ item, index, onOpen }) {
+  const reduceMotion = useReducedMotion();
   const accentClass = item.accent === 'signal' ? 'from-signal-dim/30 to-void' : 'from-circuit/20 to-void';
   const isPlayground = Boolean(item.key && EXPERIMENT_COMPONENTS[item.key]);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -4 }}
+      layout
+      onPointerMove={handleSpotlightMove}
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 16, scale: reduceMotion ? 1 : 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduceMotion ? 0 : -12, scale: reduceMotion ? 1 : 0.95 }}
+      transition={{
+        layout: { duration: reduceMotion ? 0.01 : 0.5, ease: [0.2, 0.9, 0.3, 1] },
+        opacity: { duration: reduceMotion ? 0.01 : 0.35, delay: reduceMotion ? 0 : index * 0.05 },
+        y: { duration: reduceMotion ? 0.01 : 0.45, delay: reduceMotion ? 0 : index * 0.05, ease: [0.2, 0.9, 0.3, 1] },
+        scale: { duration: reduceMotion ? 0.01 : 0.45, delay: reduceMotion ? 0 : index * 0.05, ease: [0.2, 0.9, 0.3, 1] },
+      }}
+      whileHover={{ y: -4, transition: { duration: 0.25, delay: 0 } }}
       onClick={isPlayground ? () => onOpen(item) : undefined}
       role={isPlayground ? 'button' : undefined}
       tabIndex={isPlayground ? 0 : undefined}
       aria-haspopup={isPlayground ? 'dialog' : undefined}
       aria-label={isPlayground ? `Open ${item.title}` : undefined}
       onKeyDown={isPlayground ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item); } } : undefined}
-      className={`rounded-xl border border-steel bg-panel/60 overflow-hidden group ${
+      className={`spotlight rounded-xl border border-steel bg-panel/60 overflow-hidden group ${
         isPlayground ? 'cursor-pointer' : 'cursor-default'
       }`}
     >
       <div className={`h-32 bg-gradient-to-br ${accentClass} relative flex items-center justify-center`} aria-hidden="true">
-        <span className="font-mono text-[10px] tracking-widest text-fog-bright/70 absolute top-3 left-4">
+        <motion.span
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: reduceMotion ? 0.01 : 0.5,
+            delay: reduceMotion ? 0 : index * 0.05 + 0.12,
+            ease: [0.34, 1.56, 0.64, 1],
+          }}
+          className="font-mono text-[10px] tracking-widest text-fog-bright/70 absolute top-3 left-4 origin-left"
+        >
           {item.tag}
-        </span>
+        </motion.span>
         <motion.div
           className="w-10 h-10 rounded-full border border-fog-bright/20"
           animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.9, 0.5] }}
@@ -111,16 +130,24 @@ function Card({ item, index, onOpen }) {
 }
 
 function PhotoCard({ item, index, onOpen }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -4 }}
+      layout
+      onPointerMove={handleSpotlightMove}
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 16, scale: reduceMotion ? 1 : 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduceMotion ? 0 : -12, scale: reduceMotion ? 1 : 0.95 }}
+      transition={{
+        layout: { duration: reduceMotion ? 0.01 : 0.5, ease: [0.2, 0.9, 0.3, 1] },
+        opacity: { duration: reduceMotion ? 0.01 : 0.35, delay: reduceMotion ? 0 : index * 0.05 },
+        y: { duration: reduceMotion ? 0.01 : 0.45, delay: reduceMotion ? 0 : index * 0.05, ease: [0.2, 0.9, 0.3, 1] },
+        scale: { duration: reduceMotion ? 0.01 : 0.45, delay: reduceMotion ? 0 : index * 0.05, ease: [0.2, 0.9, 0.3, 1] },
+      }}
+      whileHover={{ y: -4, transition: { duration: 0.25, delay: 0 } }}
       onClick={() => onOpen(item)}
-      className="text-left rounded-xl border border-steel bg-panel/60 overflow-hidden group cursor-pointer"
+      className="spotlight text-left rounded-xl border border-steel bg-panel/60 overflow-hidden group cursor-pointer"
     >
       <div className="h-44 overflow-hidden relative">
         <motion.img
@@ -131,9 +158,18 @@ function PhotoCard({ item, index, onOpen }) {
           whileHover={{ scale: 1.08 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         />
-        <span className="absolute top-3 left-4 font-mono text-[10px] tracking-widest text-white/90 bg-black/30 backdrop-blur-sm px-2 py-1 rounded">
+        <motion.span
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: reduceMotion ? 0.01 : 0.5,
+            delay: reduceMotion ? 0 : index * 0.05 + 0.12,
+            ease: [0.34, 1.56, 0.64, 1],
+          }}
+          className="absolute top-3 left-4 font-mono text-[10px] tracking-widest text-white/90 bg-black/30 backdrop-blur-sm px-2 py-1 rounded origin-left"
+        >
           {item.tag}
-        </span>
+        </motion.span>
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       <div className="p-5">
@@ -145,6 +181,7 @@ function PhotoCard({ item, index, onOpen }) {
 }
 
 function Lightbox({ photo, onClose }) {
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (!photo) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -159,7 +196,7 @@ function Lightbox({ photo, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100] bg-void/95 backdrop-blur-sm flex items-center justify-center px-6 py-10"
+          className="fixed inset-0 z-[100] bg-void/95 backdrop-blur-sm flex items-end sm:items-center justify-center px-4 pb-4 pt-10 sm:px-6 sm:py-10"
           onClick={onClose}
         >
           <button
@@ -171,10 +208,14 @@ function Lightbox({ photo, onClose }) {
           </button>
 
           <motion.div
-            initial={{ scale: 0.92, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: reduceMotion ? 0 : 90, scale: reduceMotion ? 1 : 0.97, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: reduceMotion ? 0 : 60, scale: reduceMotion ? 1 : 0.98, opacity: 0 }}
+            transition={
+              reduceMotion
+                ? { duration: 0.01 }
+                : { type: 'spring', stiffness: 240, damping: 22, mass: 0.9 }
+            }
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -205,6 +246,7 @@ function Lightbox({ photo, onClose }) {
 }
 
 function ExperimentModal({ experiment, onClose }) {
+  const reduceMotion = useReducedMotion();
   const Component = experiment ? EXPERIMENT_COMPONENTS[experiment.key] : null;
   useEffect(() => {
     if (!experiment) return undefined;
@@ -221,19 +263,23 @@ function ExperimentModal({ experiment, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100] bg-void/95 backdrop-blur-sm flex items-center justify-center px-4 py-8 md:px-6 md:py-10"
+          className="fixed inset-0 z-[100] bg-void/95 backdrop-blur-sm flex items-end sm:items-center justify-center px-3 pb-3 pt-8 sm:px-4 sm:py-8 md:px-6 md:py-10"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.97, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: reduceMotion ? 0 : 110, scale: reduceMotion ? 1 : 0.98, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: reduceMotion ? 0 : 70, scale: reduceMotion ? 1 : 0.99, opacity: 0 }}
+            transition={
+              reduceMotion
+                ? { duration: 0.01 }
+                : { type: 'spring', stiffness: 230, damping: 22, mass: 0.9 }
+            }
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label={experiment.title}
-            className="w-full max-w-4xl h-[85vh] rounded-xl border border-steel bg-panel overflow-hidden flex flex-col"
+            className="w-full max-w-4xl h-[85vh] rounded-t-2xl rounded-b-xl sm:rounded-xl border border-steel bg-panel overflow-hidden flex flex-col"
           >
             <div className="flex items-center justify-between px-5 py-3 border-b border-steel shrink-0">
               <div>
@@ -261,6 +307,7 @@ function ExperimentModal({ experiment, onClose }) {
 }
 
 export default function Innovation() {
+  const reduceMotion = useReducedMotion();
   const [tab, setTab] = useState('EXPERIMENTS');
   const [openPhoto, setOpenPhoto] = useState(null);
   const [openExperiment, setOpenExperiment] = useState(null);
@@ -287,11 +334,20 @@ export default function Innovation() {
                 className="relative font-mono text-[11px] tracking-widest px-4 py-2 rounded-full text-fog transition-colors whitespace-nowrap shrink-0"
               >
                 {tab === t && (
-                  <motion.div
-                    layoutId="innovation-tab-pill"
-                    className="absolute inset-0 bg-signal rounded-full"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                  />
+                  <>
+                    <motion.div
+                      layoutId="innovation-tab-pill-trail"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-signal/30 rounded-full"
+                      transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.08, ease: [0.2, 0.9, 0.3, 1] }}
+                    />
+                    <motion.div
+                      layoutId="innovation-tab-pill"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-signal rounded-full"
+                      transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: [0.2, 0.9, 0.3, 1] }}
+                    />
+                  </>
                 )}
                 <span className={`relative z-10 ${tab === t ? 'text-void' : ''}`}>{t}</span>
               </button>
@@ -300,24 +356,25 @@ export default function Innovation() {
         </div>
       </Reveal>
 
-      <AnimatePresence mode="wait">
+      {/* Filter reflow: cards glide between layouts, container height
+          glides to auto instead of jumping between tab heights. */}
+      <GlideHeight>
         <motion.div
-          key={tab}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          layout
+          transition={{ layout: { duration: reduceMotion ? 0.01 : 0.5, ease: [0.2, 0.9, 0.3, 1] } }}
           className={`grid sm:grid-cols-2 ${tab === 'STORIES' ? 'md:grid-cols-3' : ''} gap-6`}
         >
-          {CONTENT[tab].map((item, i) =>
-            tab === 'STORIES' ? (
-              <PhotoCard key={item.title} item={item} index={i} onOpen={setOpenPhoto} />
-            ) : (
-              <Card key={item.title} item={item} index={i} onOpen={setOpenExperiment} />
-            )
-          )}
+          <AnimatePresence mode="popLayout">
+            {CONTENT[tab].map((item, i) =>
+              tab === 'STORIES' ? (
+                <PhotoCard key={item.title} item={item} index={i} onOpen={setOpenPhoto} />
+              ) : (
+                <Card key={item.title} item={item} index={i} onOpen={setOpenExperiment} />
+              )
+            )}
+          </AnimatePresence>
         </motion.div>
-      </AnimatePresence>
+      </GlideHeight>
 
       <Lightbox photo={openPhoto} onClose={() => setOpenPhoto(null)} />
       <ExperimentModal experiment={openExperiment} onClose={() => setOpenExperiment(null)} />

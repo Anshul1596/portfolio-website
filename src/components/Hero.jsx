@@ -36,9 +36,13 @@ export default function Hero({ progressRef }) {
 
       <div className="relative z-10 w-full max-w-3xl mx-auto text-center px-6">
         <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            delay: reduceMotion ? 0 : 0.3,
+            duration: reduceMotion ? 0.01 : 0.6,
+            ease: [0.34, 1.56, 0.64, 1],
+          }}
           className="font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.3em] leading-relaxed text-circuit mb-6 px-2 break-words"
         >
           $ status: compiling ideas into systems
