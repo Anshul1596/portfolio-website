@@ -1,20 +1,33 @@
-# React + Vite
+# Portfolio Website
 
-visit the site at 
+My personal portfolio — projects, skills and contact, with 3D and motion-driven sections.
 
-https://portfolio-anshull.vercel.app
+**Live:** https://portfolio-anshull.vercel.app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Tech stack
 
-Currently, two official plugins are available:
+React 19 · Vite · Three.js (`@react-three/fiber`, `@react-three/drei`) · Framer Motion · Tailwind CSS · React Router · Lucide icons
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What's inside
 
-## React Compiler
+```
+src/
+  components/   Hero, About, Arsenal (skills), Work, Innovation,
+                Contact, Nav, intro/transition and reveal animations
+  pages/        ProjectDetail — per-project deep-dive pages
+  data/         projects.js — project content driving the Work section
+  App.jsx       routes and page composition
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Other scripts: `npm run build` (production build), `npm run preview`, `npm run lint` (Oxlint).
+
+## Deployment
+
+Deployed on Vercel (`vercel.json` handles SPA routing).
