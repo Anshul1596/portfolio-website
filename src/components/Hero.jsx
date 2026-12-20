@@ -34,12 +34,12 @@ export default function Hero({ progressRef }) {
         ) : null}
       </div>
 
-      <div className="relative z-10 text-center px-6">
+      <div className="relative z-10 w-full max-w-3xl mx-auto text-center px-6">
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
-          className="font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.18em] sm:tracking-[0.3em] text-circuit mb-6 break-words"
+          className="font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.3em] leading-relaxed text-circuit mb-6 px-2 break-words"
         >
           $ status: compiling ideas into systems
         </motion.p>
@@ -47,7 +47,7 @@ export default function Hero({ progressRef }) {
           initial={{ opacity: 0, y: reduceMotion ? 0 : 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-[13vw] sm:text-6xl md:text-8xl font-medium text-fog-bright leading-[1.02] tracking-tight"
+          className="font-display text-[clamp(2.5rem,11.5vw,3.75rem)] sm:text-6xl md:text-8xl font-medium text-fog-bright leading-[1.12] sm:leading-[1.02] tracking-normal sm:tracking-tight [word-spacing:0.08em] sm:[word-spacing:normal]"
         >
           Anshul
           <br />
@@ -57,7 +57,7 @@ export default function Hero({ progressRef }) {
           initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.8 }}
-          className="mt-6 max-w-xl mx-auto text-fog text-base md:text-lg"
+          className="mt-6 max-w-xl mx-auto px-2 sm:px-0 text-fog text-base md:text-lg leading-[1.7] sm:leading-normal [word-spacing:0.02em] sm:[word-spacing:normal]"
         >
           Full-stack developer crafting modern web 
           applications with a focus on performance, 
