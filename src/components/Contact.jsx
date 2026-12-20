@@ -3,12 +3,12 @@ import Reveal from './Reveal';
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative py-32 px-6 md:px-12 max-w-4xl mx-auto text-center">
+    <section id="contact" aria-labelledby="contact-heading" className="relative py-24 md:py-32 px-6 md:px-12 max-w-4xl mx-auto text-center">
       <Reveal>
         <p className="font-mono text-xs tracking-[0.3em] text-signal mb-4">04 / CONNECT</p>
       </Reveal>
       <Reveal delay={0.1}>
-        <h2 className="font-display text-3xl md:text-6xl text-fog-bright font-medium mb-8">
+        <h2 id="contact-heading" className="font-display text-3xl md:text-6xl text-fog-bright font-medium mb-8">
           Let's build something.
         </h2>
       </Reveal>
@@ -29,9 +29,9 @@ export default function Contact() {
         </motion.a>
       </Reveal>
       <Reveal delay={0.4}>
-        <p className="mt-16 font-mono text-[11px] text-fog/50">
+        <footer className="mt-16 font-mono text-[11px] text-fog">
           built by anshul — compiled in react, three.js &amp; framer motion
-        </p>
+        </footer>
       </Reveal>
     </section>
   );

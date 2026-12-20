@@ -3,6 +3,18 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const PARTICLE_COUNT = 900;
+const COLOR_SCATTER = new THREE.Color('#8fe3ff');
+const COLOR_COMPILED = new THREE.Color('#ff3d1f');
+
+// Deterministic PRNG so particle layout is stable across re-renders.
+function mulberry32(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 // Sample points roughly across an icosahedron's surface for the "compiled" target shape
 function useTargetPositions(count, radius) {
@@ -10,9 +22,10 @@ function useTargetPositions(count, radius) {
     const geo = new THREE.IcosahedronGeometry(radius, 6);
     const posAttr = geo.getAttribute('position');
     const vertexCount = posAttr.count;
+    const rand = mulberry32(1596);
     const out = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const v = Math.floor(Math.random() * vertexCount);
+      const v = Math.floor(rand() * vertexCount);
       out[i * 3] = posAttr.getX(v);
       out[i * 3 + 1] = posAttr.getY(v);
       out[i * 3 + 2] = posAttr.getZ(v);
@@ -24,11 +37,12 @@ function useTargetPositions(count, radius) {
 
 function useScatteredPositions(count, spread) {
   return useMemo(() => {
+    const rand = mulberry32(2026);
     const out = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      out[i * 3] = (Math.random() - 0.5) * spread;
-      out[i * 3 + 1] = (Math.random() - 0.5) * spread;
-      out[i * 3 + 2] = (Math.random() - 0.5) * spread;
+      out[i * 3] = (rand() - 0.5) * spread;
+      out[i * 3 + 1] = (rand() - 0.5) * spread;
+      out[i * 3 + 2] = (rand() - 0.5) * spread;
     }
     return out;
   }, [count, spread]);
@@ -40,15 +54,13 @@ function Shards({ progressRef, mouseRef }) {
   const scattered = useScatteredPositions(PARTICLE_COUNT, 6.5);
   const target = useTargetPositions(PARTICLE_COUNT, 2.1);
   const current = useMemo(() => new Float32Array(scattered), [scattered]);
-  const colorScatter = new THREE.Color('#8fe3ff');
-  const colorCompiled = new THREE.Color('#ff3d1f');
 
   const colors = useMemo(() => {
     const arr = new Float32Array(PARTICLE_COUNT * 3);
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      arr[i * 3] = colorScatter.r;
-      arr[i * 3 + 1] = colorScatter.g;
-      arr[i * 3 + 2] = colorScatter.b;
+      arr[i * 3] = COLOR_SCATTER.r;
+      arr[i * 3 + 1] = COLOR_SCATTER.g;
+      arr[i * 3 + 2] = COLOR_SCATTER.b;
     }
     return arr;
   }, []);
@@ -69,9 +81,9 @@ function Shards({ progressRef, mouseRef }) {
       posArr[ix + 1] = THREE.MathUtils.lerp(posArr[ix + 1], ty, lerpSpeed);
       posArr[ix + 2] = THREE.MathUtils.lerp(posArr[ix + 2], tz, lerpSpeed);
 
-      colArr[ix] = THREE.MathUtils.lerp(colorScatter.r, colorCompiled.r, p);
-      colArr[ix + 1] = THREE.MathUtils.lerp(colorScatter.g, colorCompiled.g, p);
-      colArr[ix + 2] = THREE.MathUtils.lerp(colorScatter.b, colorCompiled.b, p);
+      colArr[ix] = THREE.MathUtils.lerp(COLOR_SCATTER.r, COLOR_COMPILED.r, p);
+      colArr[ix + 1] = THREE.MathUtils.lerp(COLOR_SCATTER.g, COLOR_COMPILED.g, p);
+      colArr[ix + 2] = THREE.MathUtils.lerp(COLOR_SCATTER.b, COLOR_COMPILED.b, p);
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
@@ -118,8 +130,8 @@ export default function CompilingCore({ progressRef }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 7], fov: 45 }}
-      gl={{ antialias: true, alpha: true }}
-      dpr={[1, 1.75]}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      dpr={[1, 1.5]}
       onPointerMove={handlePointerMove}
     >
       <Shards progressRef={progressRef} mouseRef={mouseRef} />

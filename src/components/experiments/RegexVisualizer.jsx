@@ -56,10 +56,11 @@ export default function RegexVisualizer() {
 
       <div className="grid md:grid-cols-[1fr_auto] gap-3">
         <div>
-          <label className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">PATTERN</label>
+          <label htmlFor="regex-pattern" className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">PATTERN</label>
           <div className="flex items-center gap-1 rounded-lg border border-steel bg-panel px-3 py-2.5">
             <span className="text-circuit font-mono">/</span>
             <input
+              id="regex-pattern"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
               spellCheck={false}
@@ -69,8 +70,9 @@ export default function RegexVisualizer() {
           </div>
         </div>
         <div>
-          <label className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">FLAGS</label>
+          <label htmlFor="regex-flags" className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">FLAGS</label>
           <input
+            id="regex-flags"
             value={flags}
             onChange={(e) => setFlags(e.target.value)}
             spellCheck={false}
@@ -80,8 +82,9 @@ export default function RegexVisualizer() {
       </div>
 
       <div>
-        <label className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">TEST STRING</label>
+        <label htmlFor="regex-text" className="font-mono text-[10px] tracking-widest text-fog block mb-1.5">TEST STRING</label>
         <textarea
+          id="regex-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}

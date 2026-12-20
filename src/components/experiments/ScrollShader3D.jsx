@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -47,14 +47,15 @@ const fragmentShader = `
 `;
 
 function ShaderPlane({ progressRef }) {
-  const uniforms = useMemo(
-    () => ({
+  const uniformsRef = useRef(null);
+  if (uniformsRef.current === null) {
+    uniformsRef.current = {
       uTime: { value: 0 },
       uProgress: { value: 0 },
       uResolution: { value: new THREE.Vector2(1, 1) },
-    }),
-    []
-  );
+    };
+  }
+  const uniforms = uniformsRef.current;
 
   useFrame((state) => {
     uniforms.uTime.value = state.clock.elapsedTime;

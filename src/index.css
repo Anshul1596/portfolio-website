@@ -8,7 +8,7 @@
   --color-signal: #ff3d1f;
   --color-signal-dim: #cc3117;
   --color-circuit: #8fe3ff;
-  --color-fog: #7a7f8c;
+  --color-fog: #9298a6; /* lifted for AA contrast on --color-void */
   --color-fog-bright: #b8bcc6;
 
   --font-display: 'Space Grotesk', system-ui, sans-serif;
@@ -22,6 +22,22 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Anchor targets clear the fixed nav */
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-circuit);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
 body {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Download, CheckCircle2 } from 'lucide-react';
 import { getProject, PROJECTS } from '../data/projects';
 
@@ -11,11 +11,12 @@ const lineColor = {
 };
 
 function Terminal({ lines }) {
-  const [shown, setShown] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const [shown, setShown] = useState(() => (reduceMotion ? lines.length : 0));
   const containerRef = useRef(null);
 
   useEffect(() => {
-    setShown(0);
+    if (reduceMotion) return undefined;
     const id = setInterval(() => {
       setShown((s) => {
         if (s >= lines.length) {
@@ -26,7 +27,7 @@ function Terminal({ lines }) {
       });
     }, 350);
     return () => clearInterval(id);
-  }, [lines]);
+  }, [lines, reduceMotion]);
 
   useEffect(() => {
     if (containerRef.current) {
@@ -35,7 +36,7 @@ function Terminal({ lines }) {
   }, [shown]);
 
   return (
-    <div className="rounded-xl border border-steel bg-panel overflow-hidden h-full flex flex-col">
+    <div aria-hidden="true" className="rounded-xl border border-steel bg-panel overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-steel">
         <span className="font-mono text-xs text-fog flex items-center gap-2">
           <span className="text-circuit">&gt;_</span> console
@@ -87,24 +88,40 @@ export default function ProjectDetail() {
     window.scrollTo(0, 0);
   }, [slug]);
 
+  // Per-project title/meta so shared links and search results describe
+  // this project, not just the homepage.
+  useEffect(() => {
+    if (!project) return undefined;
+    const prevTitle = document.title;
+    document.title = `${project.title} — Anshul`;
+    const meta = document.querySelector('meta[name="description"]');
+    const prevDesc = meta?.getAttribute('content');
+    meta?.setAttribute('content', project.desc);
+    return () => {
+      document.title = prevTitle;
+      if (prevDesc) meta?.setAttribute('content', prevDesc);
+    };
+  }, [project]);
+
   if (!project) {
     return (
-      <div className="min-h-screen flex items-center justify-center flex-col gap-4 px-6 text-center">
-        <p className="font-mono text-fog">Project not found.</p>
+      <main className="min-h-svh flex items-center justify-center flex-col gap-4 px-6 text-center">
+        <h1 className="font-display text-3xl text-fog-bright font-medium">Project not found.</h1>
         <Link to="/" className="text-circuit font-mono text-sm">
           &larr; back to main page
         </Link>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-void px-6 md:px-12 py-8">
+    <main className="min-h-svh bg-void px-6 md:px-12 py-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-10">
           <button
+            type="button"
             onClick={() => navigate('/')}
-            className="flex items-center gap-2 font-mono text-xs text-fog hover:text-fog-bright transition-colors"
+            className="flex items-center gap-2 font-mono text-xs text-fog hover:text-fog-bright transition-colors py-2"
           >
             <ArrowLeft size={14} /> BACK TO MAIN PAGE
           </button>
@@ -120,7 +137,7 @@ export default function ProjectDetail() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Terminal lines={project.terminalLines} />
+            <Terminal key={project.slug} lines={project.terminalLines} />
           </motion.div>
 
           <motion.div
@@ -149,7 +166,7 @@ export default function ProjectDetail() {
               {project.downloadLabel}
             </motion.a>
 
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
               {project.features.map((f) => (
                 <FeatureRow key={f.label} label={f.label} />
               ))}
@@ -157,13 +174,16 @@ export default function ProjectDetail() {
           </motion.div>
         </div>
 
-        <div className="flex gap-1 bg-panel border border-steel rounded-full p-1 w-fit mb-6">
+        <div role="tablist" aria-label="Project details" className="flex gap-1 bg-panel border border-steel rounded-full p-1 w-fit max-w-full overflow-x-auto no-scrollbar mb-6">
           {[
             { id: 'architecture', label: 'ARCHITECTURE SPEC' },
             { id: 'techcore', label: 'TECH CORE STACK' },
           ].map((t) => (
             <button
               key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className="relative font-mono text-[11px] tracking-widest px-5 py-2.5 rounded-full text-fog transition-colors"
             >
@@ -239,7 +259,7 @@ export default function ProjectDetail() {
           )}
         </AnimatePresence>
 
-        <Link to={`/project/${nextProject.slug}`} className="block mt-10">
+        <Link to={`/project/${nextProject.slug}`} aria-label={`Next project: ${nextProject.title}`} className="block mt-10 rounded-xl">
           <motion.div
             whileHover={{ y: -4, borderColor: 'var(--color-signal)' }}
             transition={{ duration: 0.3 }}
@@ -257,6 +277,6 @@ export default function ProjectDetail() {
           </motion.div>
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

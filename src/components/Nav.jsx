@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiDownload, FiMenu, FiX } from 'react-icons/fi';
 
@@ -17,6 +17,35 @@ const RESUME_URL = '/resume.pdf';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState(null);
+
+  useEffect(() => {
+    // Some sections are lazy-loaded, so keep checking until they mount.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) setActiveId(e.target.id); });
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    const observed = new Set();
+    const collect = () => {
+      LINKS.forEach((l) => {
+        const el = document.getElementById(l.id);
+        if (el && !observed.has(el)) { observed.add(el); observer.observe(el); }
+      });
+      return observed.size >= LINKS.length;
+    };
+    if (collect()) return () => observer.disconnect();
+    const timer = setInterval(() => { if (collect()) clearInterval(timer); }, 500);
+    return () => { clearInterval(timer); observer.disconnect(); };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const scrollTo = (id) => {
     setOpen(false);
@@ -28,13 +57,15 @@ export default function Nav() {
 
   return (
     <>
-      <motion.nav
+      <motion.nav aria-label="Primary"
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 md:px-12 py-4 md:py-5 backdrop-blur-md bg-void/60 border-b border-steel/60"
       >
         <button
+          type="button"
+          aria-label="Anshul — back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="font-mono text-sm text-fog-bright tracking-wider"
         >
@@ -46,7 +77,10 @@ export default function Nav() {
             <button
               key={l.id}
               onClick={() => scrollTo(l.id)}
-              className="font-mono text-xs tracking-widest text-fog hover:text-circuit transition-colors"
+              aria-current={activeId === l.id ? 'true' : undefined}
+              className={`font-mono text-xs tracking-widest transition-colors ${
+                activeId === l.id ? 'text-circuit' : 'text-fog hover:text-circuit'
+              }`}
             >
               {l.label}
             </button>
@@ -85,7 +119,10 @@ export default function Nav() {
 
           {/* Mobile menu toggle — only shown below md */}
           <button
+            type="button"
             onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             className="md:hidden text-fog-bright p-1"
           >
@@ -102,7 +139,7 @@ export default function Nav() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-[60px] left-0 right-0 z-40 md:hidden bg-panel border-b border-steel overflow-hidden"
+            id="mobile-menu" className="fixed top-[60px] left-0 right-0 z-40 md:hidden bg-panel border-b border-steel overflow-hidden"
           >
             <div className="flex flex-col px-5 py-4 gap-1">
               {LINKS.map((l) => (

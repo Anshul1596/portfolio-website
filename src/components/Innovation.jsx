@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import Reveal from './Reveal';
-import ScrollShader3D from './experiments/ScrollShader3D';
-import RegexVisualizer from './experiments/RegexVisualizer';
+// Experiments pull in heavy code (Three.js) — only fetch when opened.
+const ScrollShader3D = lazy(() => import('./experiments/ScrollShader3D'));
+const RegexVisualizer = lazy(() => import('./experiments/RegexVisualizer'));
 
 const TABS = ['EXPERIMENTS', 'UTILITIES', 'STORIES', 'BLOGS'];
 
@@ -82,11 +83,16 @@ function Card({ item, index, onOpen }) {
       transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -4 }}
       onClick={isPlayground ? () => onOpen(item) : undefined}
+      role={isPlayground ? 'button' : undefined}
+      tabIndex={isPlayground ? 0 : undefined}
+      aria-haspopup={isPlayground ? 'dialog' : undefined}
+      aria-label={isPlayground ? `Open ${item.title}` : undefined}
+      onKeyDown={isPlayground ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item); } } : undefined}
       className={`rounded-xl border border-steel bg-panel/60 overflow-hidden group ${
         isPlayground ? 'cursor-pointer' : 'cursor-default'
       }`}
     >
-      <div className={`h-32 bg-gradient-to-br ${accentClass} relative flex items-center justify-center`}>
+      <div className={`h-32 bg-gradient-to-br ${accentClass} relative flex items-center justify-center`} aria-hidden="true">
         <span className="font-mono text-[10px] tracking-widest text-fog-bright/70 absolute top-3 left-4">
           {item.tag}
         </span>
@@ -107,6 +113,7 @@ function Card({ item, index, onOpen }) {
 function PhotoCard({ item, index, onOpen }) {
   return (
     <motion.button
+      type="button"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
@@ -138,6 +145,12 @@ function PhotoCard({ item, index, onOpen }) {
 }
 
 function Lightbox({ photo, onClose }) {
+  useEffect(() => {
+    if (!photo) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [photo, onClose]);
   return (
     <AnimatePresence>
       {photo && (
@@ -163,6 +176,9 @@ function Lightbox({ photo, onClose }) {
             exit={{ scale: 0.95, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={photo.title}
             className="max-w-3xl w-full"
           >
             <img
@@ -190,6 +206,12 @@ function Lightbox({ photo, onClose }) {
 
 function ExperimentModal({ experiment, onClose }) {
   const Component = experiment ? EXPERIMENT_COMPONENTS[experiment.key] : null;
+  useEffect(() => {
+    if (!experiment) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [experiment, onClose]);
 
   return (
     <AnimatePresence>
@@ -208,6 +230,9 @@ function ExperimentModal({ experiment, onClose }) {
             exit={{ scale: 0.97, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={experiment.title}
             className="w-full max-w-4xl h-[85vh] rounded-xl border border-steel bg-panel overflow-hidden flex flex-col"
           >
             <div className="flex items-center justify-between px-5 py-3 border-b border-steel shrink-0">
@@ -224,7 +249,9 @@ function ExperimentModal({ experiment, onClose }) {
               </button>
             </div>
             <div className="flex-1 min-h-0">
-              <Component />
+              <Suspense fallback={null}>
+                <Component />
+              </Suspense>
             </div>
           </motion.div>
         </motion.div>
@@ -239,7 +266,7 @@ export default function Innovation() {
   const [openExperiment, setOpenExperiment] = useState(null);
 
   return (
-    <section id="innovation" className="relative py-32 px-6 md:px-12 max-w-6xl mx-auto">
+    <section id="innovation" aria-labelledby="innovation-heading" className="relative py-24 md:py-32 px-6 md:px-12 max-w-6xl mx-auto">
       <Reveal>
         <p className="font-mono text-xs tracking-[0.3em] text-signal mb-4">
           02.5 / INNOVATION SPACE
@@ -247,13 +274,15 @@ export default function Innovation() {
       </Reveal>
       <Reveal delay={0.1}>
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <h2 className="font-display text-3xl md:text-5xl text-fog-bright font-medium">
+          <h2 id="innovation-heading" className="font-display text-3xl md:text-5xl text-fog-bright font-medium">
             Side quests &amp; loose ends.
           </h2>
           <div className="flex gap-1 bg-panel border border-steel rounded-full p-1 self-start max-w-full overflow-x-auto no-scrollbar">
             {TABS.map((t) => (
               <button
                 key={t}
+                type="button"
+                aria-pressed={tab === t}
                 onClick={() => setTab(t)}
                 className="relative font-mono text-[11px] tracking-widest px-4 py-2 rounded-full text-fog transition-colors whitespace-nowrap shrink-0"
               >

@@ -53,6 +53,10 @@ function SkillPill({ item, isActive, onActivate, onDeactivate }) {
     >
       <motion.button
         type="button"
+        aria-expanded={isActive}
+        aria-label={`${item.name} — ${item.desc}`}
+        onFocus={() => onActivate(item.name)}
+        onBlur={onDeactivate}
         onClick={() => onActivate(isActive ? null : item.name)}
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.97 }}
@@ -75,9 +79,9 @@ function SkillPill({ item, isActive, onActivate, onDeactivate }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.96 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-0 top-[calc(100%+10px)] z-20 w-64 rounded-lg border border-steel bg-panel-soft/95 backdrop-blur p-4 shadow-xl"
+            className="absolute left-0 top-[calc(100%+10px)] z-20 w-64 max-w-[calc(100vw-3rem)] rounded-lg border border-steel bg-panel-soft/95 backdrop-blur p-4 shadow-xl"
           >
-            <div className="absolute -top-1.5 left-6 h-3 w-3 rotate-45 border-l border-t border-steel bg-panel-soft" />
+            <div className="absolute -top-1.5 left-6 h-3 w-3 rotate-45 border-l border-t border-steel bg-panel-soft" aria-hidden="true" />
 
             <div className="flex items-center justify-between mb-3">
               <span className="font-mono text-xs font-semibold text-fog-bright">{item.name}</span>
@@ -119,7 +123,7 @@ function GroupBlock({ group, gi }) {
           >
             <Icon size={16} />
           </motion.div>
-          <p className="font-mono text-[11px] tracking-widest text-fog">{group.label}</p>
+          <h3 className="font-mono text-[11px] tracking-widest text-fog">{group.label}</h3>
           <div className="flex-1 h-px bg-steel/60" />
         </div>
 
@@ -141,12 +145,12 @@ function GroupBlock({ group, gi }) {
 
 export default function Arsenal() {
   return (
-    <section id="arsenal" className="relative py-32 px-6 md:px-12 max-w-6xl mx-auto">
+    <section id="arsenal" aria-labelledby="arsenal-heading" className="relative py-24 md:py-32 px-6 md:px-12 max-w-6xl mx-auto">
       <Reveal>
         <p className="font-mono text-xs tracking-[0.3em] text-signal mb-4">03 / ARSENAL</p>
       </Reveal>
       <Reveal delay={0.1}>
-        <h2 className="font-display text-3xl md:text-5xl text-fog-bright font-medium mb-16">
+        <h2 id="arsenal-heading" className="font-display text-3xl md:text-5xl text-fog-bright font-medium mb-16">
           Tools I reach for.
         </h2>
       </Reveal>

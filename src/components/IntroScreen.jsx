@@ -28,14 +28,14 @@ export default function IntroScreen({ onDone }) {
           className="fixed inset-0 z-[100] bg-void flex items-center justify-center px-6"
         >
           <div className="text-center">
-            <motion.h1
+            <motion.p aria-hidden="true"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.15 }}
               className="font-display text-3xl md:text-4xl font-medium text-signal"
             >
               Anshul
-            </motion.h1>
+            </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -64,7 +64,7 @@ export default function IntroScreen({ onDone }) {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.6 }}
               onClick={() => setExiting(true)}
-              className="font-mono text-[11px] tracking-widest text-fog/60 hover:text-fog-bright transition-colors"
+              className="font-mono text-[11px] tracking-widest text-fog hover:text-fog-bright transition-colors px-4 py-2"
             >
               SKIP
             </motion.button>
